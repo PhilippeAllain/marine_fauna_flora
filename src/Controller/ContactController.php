@@ -18,13 +18,21 @@ final class ContactController extends AbstractController
     public function contact(Request $request, MailerInterface $mailer): Response
     {
         $data = new ContactDTO();
-        
+
+        // TO DO : supprimer le code ci-dessous
+
+        $data->name = 'John Doe';
+        $data->email = 'john@doe.fr';
+        $data->message = 'Hello, this is a test message.';
+
         $form = $this->createForm(ContactType::class, $data);
         $form->handleRequest($request);
+
+
         if ($form->isSubmitted() && $form->isValid()) {
             try{
             $mail = (new TemplatedEmail())
-                ->to('webmaster@fauneetfloremarine.site')
+                ->to('contact@demo.fr')
                 ->from($data->email)
                 ->subject('Demande de contact')
                 ->htmlTemplate('emails/contact.html.twig')
@@ -37,8 +45,8 @@ final class ContactController extends AbstractController
             }
         }
 
-    return $this->render('contact/contact.html.twig', [
-        'form' => $form,
-    ]);
+        return $this->render('contact/contact.html.twig', [
+            'form' => $form,
+        ]);
     }
 }

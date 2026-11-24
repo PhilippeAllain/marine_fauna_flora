@@ -15,7 +15,7 @@ use App\Model\SearchData;
 use App\Form\SearchType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/admin/sea', name: 'admin.sea.', methods: ['GET'])]
+#[Route('/admin/sea', name: 'admin.sea.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
 final class SeaController extends AbstractController
 {

@@ -63,9 +63,11 @@
 								<li><a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'plant.' ? 'active' : '' }}" href="{{ path('plant.index') }}">Plantes à fleur</a></li>	
 							</ul>
 						</li>
+						{#  
 						<li class="nav-item">
 							<a class="nav-link {{ app.request.attributes.get('_route') starts with 'contact' ? 'active' : '' }}" aria-current="page" href="{{ path('contact') }}">Contact</a>
 						</li>
+						#}
 					</ul>
 				</div>
 			</div>

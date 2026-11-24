@@ -16,7 +16,7 @@ use App\Form\SearchType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 
-#[Route('/admin/glossary', name: 'admin.glossary.', methods: ['GET'])]
+#[Route('/admin/glossary', name: 'admin.glossary.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
 final class GlossaryController extends AbstractController
 {

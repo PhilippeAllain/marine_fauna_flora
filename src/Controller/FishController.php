@@ -12,7 +12,7 @@ use App\Model\SearchData;
 use App\Form\SearchType;
 
 
-#[Route('/fish', name: 'fish.', methods: ['GET'])]
+#[Route('/fish', name: 'fish.', methods: ['GET', 'POST'])]
 
 final class FishController extends AbstractController
 {
