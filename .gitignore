@@ -20,3 +20,4 @@
 /public/.htaccess
 /assets/vendor/
 ###< symfony/asset-mapper ###
+*.swp
