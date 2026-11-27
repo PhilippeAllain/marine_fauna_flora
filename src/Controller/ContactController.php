@@ -22,7 +22,7 @@ final class ContactController extends AbstractController
         // TO DO : supprimer le code ci-dessous
 
         $data->name = 'John Doe';
-        $data->email = 'john@doe.fr';
+        $data->email = 'philippe.frager@wanadoo.fr';
         $data->message = 'Hello, this is a test message.';
 
         $form = $this->createForm(ContactType::class, $data);
