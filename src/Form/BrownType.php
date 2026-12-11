@@ -49,7 +49,6 @@ class BrownType extends AbstractType
 
     public function attachTimestamps(PostSubmitEvent $event): void
     {
-        //dd($event->getData());
         $data = $event->getData();
         if (!($data instanceof Brown)) {
             return;

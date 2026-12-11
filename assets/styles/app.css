@@ -1,16 +1,10 @@
 /* ==========================================================================
-   1. Réinitialisation et Variables
+   1. Variables et Base (Bootstrap gère déjà le reset box-sizing/margin)
    ========================================================================== */
 :root {
     --emerald-blue: #005f73;        /* Bleu émeraude profond principal */
     --emerald-blue-hover: #0a9396;  /* Teinte plus lumineuse pour le survol */
     --emerald-blue-light: #f4f9f9;  /* Fond très clair et frais pour le contraste */
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
 }
 
 body {
@@ -24,63 +18,70 @@ body {
     min-height: 100vh;
 }
 
-img {
-    max-width: 100%; 
-    width: 250px;
-    height: auto;    /* Évite la déformation des images */
+/* Style appliqué uniquement aux images de contenu (évite d'écraser les logos/icônes Bootstrap) */
+.container-md img,
+.hero-section img {
+    max-width: 100%;
+    height: auto;
     margin: 10px;
-    padding: 25px;
-    border: 5px solid black;
+    padding: 15px;
+    border: 3px solid #000000;
     border-radius: 10px;
-    box-shadow: 6px 6px 0px rgba(0, 0, 0);
+    box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.8);
+    background-color: #ffffff;
+}
+
+/* Agrandissement fluide au survol */
+.zoom-hover {
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.zoom-hover:hover {
+    transform: scale(1.5);
+    z-index: 10;
+    position: relative;
 }
 
 /* ==========================================================================
    2. Barre de Navigation (Thème Bleu Émeraude pour Bootstrap)
    ========================================================================== */
-
-/* Fond de la barre et ombre légère */
 nav.navbar.bg-body-tertiary {
     background-color: #ffffff !important;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
     padding: 15px 5% !important;
 }
 
-/* Le titre principal "Faune & Flore marine" */
-nav.navbar .container-fluid a.navbar-brand {
+nav.navbar .navbar-brand {
     font-size: 24px !important;
     font-weight: bold !important;
     color: var(--emerald-blue) !important;
     transition: color 0.2s ease !important;
 }
 
-nav.navbar .container-fluid a.navbar-brand:hover {
+nav.navbar .navbar-brand:hover {
     color: var(--emerald-blue-hover) !important;
 }
 
-/* Liens de navigation principaux (Glossaire, Océans, etc.) */
-nav.navbar .navbar-nav .nav-item .nav-link {
+nav.navbar .navbar-nav .nav-link {
     color: #555555 !important;
     font-weight: 500 !important;
     transition: color 0.3s ease !important;
     padding: 0.5rem 1rem !important;
 }
 
-/* États : au survol, lien actif (Twig), ou sous-menu ouvert */
-nav.navbar .navbar-nav .nav-item .nav-link:hover,
-nav.navbar .navbar-nav .nav-item .nav-link.active,
-nav.navbar .navbar-nav .nav-item .dropdown-toggle.show {
+nav.navbar .navbar-nav .nav-link:hover,
+nav.navbar .navbar-nav .nav-link.active,
+nav.navbar .navbar-nav .dropdown-toggle.show {
     color: var(--emerald-blue) !important;
 }
 
-/* Style des éléments à l'intérieur des sous-menus déroulants (Dropdown items) */
 nav.navbar .dropdown-menu .dropdown-item {
     font-weight: 400 !important;
     color: #333333 !important;
     transition: background-color 0.2s ease, color 0.2s ease !important;
 }
 
-/* État actif ou survol dans les sous-menus déroulants */
 nav.navbar .dropdown-menu .dropdown-item:hover,
 nav.navbar .dropdown-menu .dropdown-item.active {
     background-color: var(--emerald-blue) !important;
@@ -91,14 +92,14 @@ nav.navbar .dropdown-menu .dropdown-item.active {
    3. Section Hero (Contenu Principal)
    ========================================================================== */
 .hero-section {
-    flex: 1; 
+    flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
     text-align: center;
     background-color: #74c9cc;
     color: #1A3038;
-    padding: 40px 20px; 
+    padding: 40px 20px;
     border-radius: 20px;
     margin: 2rem auto;
     width: calc(100% - 4rem);
@@ -111,14 +112,14 @@ nav.navbar .dropdown-menu .dropdown-item.active {
 
 .hero-content h1 {
     font-size: 48px;
-    color: #222;
+    color: #222222;
     margin-bottom: 20px;
 }
 
 .hero-content h3 {
     font-size: 20px;
     font-weight: bold;
-    color: #666;
+    color: #666666;
     margin-bottom: 30px;
 }
 
@@ -136,54 +137,35 @@ nav.navbar .dropdown-menu .dropdown-item.active {
     font-size: 1rem;
     border-radius: 30px;
     box-shadow: 0 4px 6px rgba(0, 119, 182, 0.2);
-    transition: all 0.3s ease; 
+    transition: all 0.3s ease;
     text-align: center;
 }
 
 .card-link.btn.btn-primary:hover {
-    background-color: #006E6B !important; 
+    background-color: #006E6B !important;
     border-color: #006E6B !important;
     box-shadow: 0 6px 12px rgba(0, 119, 182, 0.3);
     transform: translateY(-2px);
 }
 
 /* ==========================================================================
-   4. Adaptations Mobile (Écrans < 768px)
+   4. Composants Émeraude, Glossaire & Bootstrap Utilities
    ========================================================================== */
-@media (max-width: 767px) {
-    /* Espacement global des liens sur mobile */
-    nav.navbar .navbar-nav {
-        padding-top: 15px !important;
-        gap: 10px !important;
-    }
-    
-    /* Correction de l'affichage du fond lors de l'ouverture du menu déroulant */
-    nav.navbar .dropdown-menu.show {
-        display: block !important;
-        border: none !important;
-        background-color: var(--emerald-blue-light) !important; 
-        padding-left: 15px !important;
-        box-shadow: none !important;
-    }
-
-    .hero-section {
-        margin: 20px;
-        padding: 40px 15px;
-        width: calc(100% - 40px);
-    }
-
-    .hero-content h1 {
-        font-size: 28px;
-    }
-
-    .hero-content h3 {
-        font-size: 16px;
-    }
+.border-emerald-blue {
+    border-color: var(--emerald-blue) !important;
 }
 
-/* ==========================================================================
-   5. Composants Émeraude, Glossaire & Bootstrap Utilities
-   ========================================================================== */
+.text-emerald-blue,
+.link-emerald-blue {
+    color: var(--emerald-blue) !important;
+    transition: color 0.3s ease;
+}
+
+.link-emerald-blue {
+    font-weight: 600;
+}
+
+/* Cartes vertes interactives */
 .emerald-card {
     background-color: #e8f5e9 !important;
     transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
@@ -215,29 +197,6 @@ nav.navbar .dropdown-menu .dropdown-item.active {
     color: #ffffff !important;
 }
 
-.border-emerald-blue {
-    border-color: var(--emerald-blue) !important;
-}
-
-.text-emerald-blue {
-    color: var(--emerald-blue) !important;
-}
-
-/* Bouton Retour Personnel */
-.btn-outline-emerald {
-    color: var(--emerald-blue) !important;
-    border: 1px solid var(--emerald-blue) !important;
-    background-color: transparent !important;
-    transition: all 0.2s ease;
-    font-weight: 500;
-}
-
-.btn-outline-emerald:hover {
-    color: #ffffff !important;
-    background-color: var(--emerald-blue) !important;
-    border-color: var(--emerald-blue) !important;
-}
-
 /* Cartes du glossaire */
 .card-emerald-blue {
     border: 2px solid var(--emerald-blue);
@@ -247,7 +206,6 @@ nav.navbar .dropdown-menu .dropdown-item.active {
 
 .card-emerald-blue:hover {
     background-color: var(--emerald-blue) !important;
-    border-color: var(--emerald-blue) !important;
     transform: translateY(-3px);
 }
 
@@ -255,16 +213,25 @@ nav.navbar .dropdown-menu .dropdown-item.active {
     color: #ffffff !important;
 }
 
-.link-emerald-blue {
-    color: var(--emerald-blue);
-    font-weight: 600;
-    transition: color 0.3s ease;
+/* Bouton Contour Émeraude */
+.btn-outline-emerald,
+.container-md .btn-outline-primary {
+    color: var(--emerald-blue) !important;
+    border: 1px solid var(--emerald-blue) !important;
+    background-color: transparent !important;
+    transition: all 0.2s ease;
+    font-weight: 500;
 }
 
-/* Surcharge des boutons Bootstrap de votre sous-composant de recherche */
-.container-md .btn,
+.btn-outline-emerald:hover,
+.container-md .btn-outline-primary:hover {
+    color: #ffffff !important;
+    background-color: var(--emerald-blue) !important;
+}
+
+/* Surcharge unifiée des boutons pleins dans les conteneurs */
 .container-md .btn-primary,
-.container-md button,
+.container-md button[type="submit"],
 .container-md input[type="submit"] {
     background-color: var(--emerald-blue) !important;
     border-color: var(--emerald-blue) !important;
@@ -272,13 +239,11 @@ nav.navbar .dropdown-menu .dropdown-item.active {
     transition: all 0.2s ease;
 }
 
-.container-md .btn:hover,
 .container-md .btn-primary:hover,
-.container-md button:hover,
+.container-md button[type="submit"]:hover,
 .container-md input[type="submit"]:hover {
     background-color: var(--emerald-blue-hover) !important;
     border-color: var(--emerald-blue-hover) !important;
-    color: #ffffff !important;
 }
 
 /* Surcharge de la pagination KnpPaginator (Bootstrap) */
@@ -291,10 +256,43 @@ nav.navbar .dropdown-menu .dropdown-item.active {
 .pagination .page-link {
     color: var(--emerald-blue) !important;
     border-color: #dee2e6;
+    transition: all 0.2s ease;
 }
 
 .pagination .page-link:hover {
-    color: #ffffff !important;
     background-color: var(--emerald-blue-hover) !important;
     border-color: var(--emerald-blue-hover) !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   5. Adaptations Mobile (Écrans < 768px)
+   ========================================================================== */
+@media (max-width: 767px) {
+    nav.navbar .navbar-nav {
+        padding-top: 15px !important;
+        gap: 10px !important;
+    }
+
+    nav.navbar .dropdown-menu.show {
+        display: block !important;
+        border: none !important;
+        background-color: var(--emerald-blue-light) !important;
+        padding-left: 15px !important;
+        box-shadow: none !important;
+    }
+
+    .hero-section {
+        margin: 20px;
+        padding: 40px 15px;
+        width: calc(100% - 40px);
+    }
+
+    .hero-content h1 {
+        font-size: 28px;
+    }
+
+    .hero-content h3 {
+        font-size: 16px;
+    }
 }

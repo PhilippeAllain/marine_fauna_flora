@@ -17,7 +17,7 @@
 				
 					{% if red.thumbnailName is defined and red.thumbnailName is not empty %}
 						<div class="mb-3 text-center">
-							<img src="{{ vich_uploader_asset(red, 'thumbnailFile') }}" alt="{{ red.name }}" class="img-fluid rounded mb-3 shadow-sm" style="max-height: 250px; object-fit: contain;">
+							<img src="{{ vich_uploader_asset(red, 'thumbnailFile') }}" alt="{{ red.name }}" class="img-fluid rounded mb-3 shadow-sm zoom-hover" style="max-height: 250px; object-fit: contain;">
 						</div>
 					{% endif %}
 				

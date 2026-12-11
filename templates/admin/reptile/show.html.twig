@@ -17,7 +17,7 @@
 				
 					{% if reptile.thumbnailName is defined and reptile.thumbnailName is not empty %}
 						<div class="mb-3 text-center">
-							<img src="{{ vich_uploader_asset(reptile, 'thumbnailFile') }}" alt="{{ reptile.name }}" class="img-fluid rounded mb-3 shadow-sm" style="max-height: 250px; object-fit: contain;">
+							<img src="{{ vich_uploader_asset(reptile, 'thumbnailFile') }}" alt="{{ reptile.name }}" class="img-fluid rounded mb-3 shadow-sm zoom-hover" style="max-height: 250px; object-fit: contain;">
 						</div>
 					{% endif %}
 				
