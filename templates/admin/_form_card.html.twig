@@ -1,0 +1,40 @@
+<div class="container border rounded shadow p-3 mt-2 bg-white">
+	{% set is_edit_mode = is_edit is defined ? is_edit : (item is defined) %}
+
+	{% if not is_edit_mode or (item is defined and item is not null) %}
+		<h1 class="mb-4">{{ page_title }}</h1>
+
+		<div class="card mb-3">
+			{# Aperçu de l'image existante en mode édition #}
+			{% if is_edit_mode and item is defined and item is not null %}
+				{% set has_image = (item.thumbnailName is defined and item.thumbnailName is not empty) or (item.thumbnail is defined and item.thumbnail is not empty) %}
+				{% if has_image %}
+					<div class="p-3 border-bottom bg-light text-center">
+						<img src="{{ vich_uploader_asset(item, 'thumbnailFile') }}" alt="{{ item.name|default(item.word|default('Aperçu')) }}" class="img-fluid rounded" style="max-height: 200px; object-fit: contain;">
+					</div>
+				{% endif %}
+			{% endif %}
+
+			<div class="card-body">
+				{{ form(form) }}
+			</div>
+		</div>
+
+		<div>
+			{% set back_url = app.request.headers.get('referer') %}
+			{% set is_internal_url = back_url and app.request.host in back_url %}
+			<a href="{{ is_internal_url ? back_url : path(fallback_route) }}" class="btn btn-sm btn-secondary">
+				<i class="bi bi-arrow-left me-1"></i> Retour
+			</a>
+		</div>
+
+	{% else %}
+		<div class="alert alert-danger my-3" role="alert">
+			<h4 class="alert-heading fw-bold">{{ not_found_title|default('Élément non trouvé') }}</h4>
+			<p class="mb-0">{{ not_found_message|default('L\'élément que vous essayez de modifier n\'existe pas.') }}</p>
+		</div>
+		<a href="{{ path(fallback_route) }}" class="btn btn-sm btn-primary">
+			Retour à la liste
+		</a>
+	{% endif %}
+</div>

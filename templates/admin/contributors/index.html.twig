@@ -1,0 +1,21 @@
+{% extends 'admin/admin.html.twig' %}
+
+{% block title 'Les contributeurs' %}
+
+{% block body %}
+	{{ include('admin/_index_table.html.twig', {
+		items: contributors,
+		page_title: 'Les contributeurs',
+		create_route: 'admin.contributors.create',
+		create_label: 'Ajouter un contributeur',
+		col1_label: 'Nom',
+		col1_field: 'name',
+		col2_label: 'Contribution',
+		col2_field: 'contributor',
+		show_route: 'admin.contributors.show',
+		edit_route: 'admin.contributors.edit',
+		delete_route: 'admin.contributors.delete',
+		delete_confirm: 'Êtes-vous sûr de vouloir supprimer ce contributeur ?',
+		empty_message: 'Aucun contributeur trouvé.'
+	}) }}
+{% endblock %}

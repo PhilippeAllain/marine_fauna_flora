@@ -3,53 +3,14 @@
 {% block title 'Oiseau : ' ~ (bird ? bird.name : 'Terme introuvable') %}
 
 {% block body %}
-	{# Ce wrapper prend toute la hauteur (min-vh-100) et centre horizontalement et verticalement #}
-	<div class="d-flex flex-column justify-content-center align-items-center w-100 py-4">
-
-		<div class="container p-4 border rounded shadow bg-white" style="max-width: 600px;">
-
-			{% if bird is not null %}
-				<h1 class="h3 mb-4 text-center">Détails de l'oiseau : "{{ bird.name }}"</h1>
-				
-				<div class="card shadow-sm">
-					<div class="card-header bg-light text-center">
-						<h2 class="h5 mb-0 fw-bold">{{ bird.name }}</h2>
-					</div>
-					
-					<div class="card-body text-center">
-					
-						{% if bird.thumbnail %}
-							<div class="mb-3">
-								<img src="{{ vich_uploader_asset(bird, 'thumbnailFile') }}" alt="{{ bird.name }}" class="img-fluid rounded border zoom-hover" style="max-width: 200px;">
-							</div>
-						{% endif %}
-
-						<div class="text-start border-top pt-3 mt-3">
-							<p class="card-text text-muted" style="white-space: pre-line;">{{ bird.content }}</p>
-						</div>
-
-						{% if bird.url %}
-							<div class="mt-4">
-								<a href="{{ bird.url }}" target="_blank" class="btn btn-sm btn-info text-white">
-									Voir la source
-								</a>
-							</div>
-						{% endif %}
-					</div>
-				</div>
-			{% else %}
-				<h1 class="h3 mb-4 text-center text-danger">Oiseau non trouvé</h1>
-				<p class="alert alert-danger text-center">L'oiseau que vous recherchez n'existe pas ou a été supprimé.</p>
-			{% endif %}
-
-			<div class="mt-4 justify-content-center d-flex gap-3">
-				{% set back_url = app.request.headers.get('referer') %}
-				<a href="{{ back_url ? back_url : path('admin.bird.index') }}" class="btn btn-secondary btn-sm">
-					Retour à la liste
-				</a>
-			</div>
-
-		</div> 
-		
-	</div>
+	{{ include('admin/_detail_card.html.twig', {
+		item: bird,
+		max_width: '600px',
+		page_title: bird ? 'Détails de l\'oiseau : "' ~ bird.name ~ '"' : '',
+		description: bird.content ?? null,
+		external_url: bird.url ?? null,
+		not_found_title: 'Oiseau non trouvé',
+		not_found_message: 'L\'oiseau que vous recherchez n\'existe pas ou a été supprimé.',
+		fallback_route: 'admin.bird.index'
+	}) }}
 {% endblock %}

@@ -68,6 +68,14 @@
 							<a class="nav-link {{ app.request.attributes.get('_route') starts with 'contact' ? 'active' : '' }}" aria-current="page" href="{{ path('contact') }}">Contact</a>
 						</li>
 						#}
+						<li class="nav-item dropdown">
+							<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Autres</a>
+							<ul class="dropdown-menu">					
+								<li>
+									<a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'contributors' ? 'active' : '' }}" href="{{ path('contributors.index') }}">Contributeurs</a>
+								</li>
+							</ul>
+						</li>
 					</ul>
 				</div>
 			</div>

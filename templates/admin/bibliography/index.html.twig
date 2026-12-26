@@ -1,0 +1,21 @@
+{% extends 'admin/admin.html.twig' %}
+
+{% block title 'Bibliographie' %}
+
+{% block body %}
+	{{ include('admin/_index_table.html.twig', {
+		items: bibliographies,
+		page_title: 'Bibliographie',
+		create_route: 'admin.bibliography.create',
+		create_label: 'Ajouter un article',
+		col1_label: 'Nom',
+		col1_field: 'name',
+		col2_label: 'Contribution',
+		col2_field: 'book',
+		show_route: 'admin.bibliography.show',
+		edit_route: 'admin.bibliography.edit',
+		delete_route: 'admin.bibliography.delete',
+		delete_confirm: 'Êtes-vous sûr de vouloir supprimer cet article ?',
+		empty_message: 'Aucun article trouvé.'
+	}) }}
+{% endblock %}

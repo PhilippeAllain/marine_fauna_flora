@@ -109,6 +109,21 @@
 								</li>
 							</ul>
 						</li>
+
+						<!-- MENU : DIVERS -->
+						<li class="nav-item dropdown">
+							<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								Divers
+							</a>
+							<ul class="dropdown-menu">
+								<li>
+									<a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'admin.contributors.' ? 'active' : '' }}" href="{{ path('admin.contributors.index') }}">Contributeurs</a>
+								</li>
+								<li>
+									<a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'admin.bibliography.' ? 'active' : '' }}" href="{{ path('admin.bibliography.index') }}">Bibliographie</a>
+								</li>
+							</ul>
+						</li>
 					</ul>
 				</div>
 			</div>

@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Les Contributeurs' %}
+
+{% block body %}
+
+	<div class="container-fluid container-md mt-4 p-4 border rounded shadow text-center d-flex flex-column justify-content-between" style="background-color: var(--emerald-blue-light); min-height: auto;">
+		
+		<div>
+
+			<div class="d-flex align-items-center mb-4 position-relative justify-content-center">
+				<h1 class="m-0 text-emerald-blue font-weight-bold">Les Contributeurs</h1>
+			</div>
+
+			{% if contributors is not empty %}
+				<div class="table-responsive">
+					<table class="table table-hover table-bordered bg-white align-middle mb-0">
+						<thead class="table-light">
+							<tr>
+								<th scope="col">Nom</th>
+								<th scope="col">Contribution</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for contributor in contributors %}
+								<tr>
+									<td class="fw-bold">{{ contributor.name }}</td>
+									<td>{{ contributor.contributor }}</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			{% else %}
+				<div class="col-12 text-center text-muted py-4">
+					Aucun mot trouvé dans les contributeurs.
+				</div>
+			{% endif %}
+
+		</div>
+
+	</div>
+
+{% endblock %}
+

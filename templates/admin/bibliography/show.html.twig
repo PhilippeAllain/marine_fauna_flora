@@ -1,0 +1,14 @@
+{% extends 'admin/admin.html.twig' %}
+
+{% block title 'Bibliographie : ' ~ (bibliography.name|default('Inconnu')) %}
+
+{% block body %}
+	{{ include('admin/_detail_card.html.twig', {
+		item: bibliography,
+		page_title: 'Détails de l\'article',
+		description: bibliography.book ?? null,
+		not_found_title: 'Article non trouvé',
+		not_found_message: 'L\'article que vous recherchez n\'existe pas ou a été supprimé.',
+		fallback_route: 'admin.bibliography.index'
+	}) }}
+{% endblock %}

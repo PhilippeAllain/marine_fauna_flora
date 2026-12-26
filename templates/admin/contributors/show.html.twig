@@ -1,0 +1,14 @@
+{% extends 'admin/admin.html.twig' %}
+
+{% block title 'Contributeur : ' ~ (contributor.name|default('Inconnu')) %}
+
+{% block body %}
+	{{ include('admin/_detail_card.html.twig', {
+		item: contributor,
+		page_title: 'Détails du contributeur',
+		description: contributor.contributor ?? null,
+		not_found_title: 'Contributeur non trouvé',
+		not_found_message: 'Le contributeur que vous recherchez n\'existe pas ou a été supprimé.',
+		fallback_route: 'admin.contributors.index'
+	}) }}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'admin/admin.html.twig' %}
+
+{% block title 'Bibliographie : ' ~ (bibliography.name|default('Inconnu')) %}
+
+{% block body %}
+	{{ include('admin/_form_card.html.twig', {
+		item: bibliography,
+		form: form,
+		page_title: bibliography ? 'Modifier l\'article : "' ~ bibliography.name ~ '"' : '',
+		not_found_title: 'Article non trouvé',
+		not_found_message: 'L\'article que vous essayez de modifier n\'existe pas.',
+		fallback_route: 'admin.bibliography.index'
+	}) }}
+{% endblock %}

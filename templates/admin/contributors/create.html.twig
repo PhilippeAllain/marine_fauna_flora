@@ -1,0 +1,11 @@
+{% extends 'admin/admin.html.twig' %}
+
+{% block title 'Ajouter un contributeur' %}
+
+{% block body %}
+	{{ include('admin/_form_card.html.twig', {
+		form: form,
+		page_title: 'Ajouter un contributeur',
+		fallback_route: 'admin.contributors.index'
+	}) }}
+{% endblock %}

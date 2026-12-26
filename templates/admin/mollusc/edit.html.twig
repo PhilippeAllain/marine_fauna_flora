@@ -3,43 +3,12 @@
 {% block title 'Mollusque : ' ~ (mollusc.name|default('Inconnu')) %}
 
 {% block body %}
-	<div class="container border rounded shadow p-3 mt-2 bg-white">
-
-		{% if mollusc is defined and mollusc is not null %}
-			<h1 class="mb-4">Modifier le mollusque : "{{ mollusc.name }}"</h1>
-
-			<div class="card mb-3">
-				{% if mollusc.thumbnailName is defined and mollusc.thumbnailName is not empty %}
-					<div class="p-3 border-bottom bg-light text-center">
-						<img src="{{ vich_uploader_asset(mollusc, 'thumbnailFile') }}" alt="{{ mollusc.name }}" class="img-fluid rounded" style="max-height: 200px; object-fit: contain;">
-					</div>
-				{% endif %}
-
-				<div class="card-body">
-					{{ form_start(form) }}
-					{{ form_row(form.name) }}
-					{{ form_row(form.dci) }}
-					{{ form_row(form.content) }}
-					{{ form_row(form.thumbnailFile) }}
-					{{ form_row(form.url) }}
-					{{ form_end(form) }}
-				</div>
-			</div>
-
-			<div>
-				{% set back_url = app.request.headers.get('referer') %}
-				<a href="{{ back_url ?: path('admin.mollusc.index') }}" class="btn btn-sm btn-secondary">
-					Retour
-				</a>
-			</div>
-	
-		{% else %}
-			<h1 class="mb-4 text-danger">Mollusque non trouvé</h1>
-			<p>Le mollusque que vous essayez de modifier n'existe pas.</p>
-			<a href="{{ path('admin.mollusc.index') }}" class="btn btn-sm btn-primary">
-				Retour à la liste
-			</a>
-		{% endif %}
-	</div>
+	{{ include('admin/_form_card.html.twig', {
+		item: mollusc,
+		form: form,
+		page_title: mollusc ? 'Modifier le mollusque : "' ~ mollusc.name ~ '"' : '',
+		not_found_title: 'Mollusque non trouvé',
+		not_found_message: 'Le mollusque que vous essayez de modifier n\'existe pas.',
+		fallback_route: 'admin.mollusc.index'
+	}) }}
 {% endblock %}
-

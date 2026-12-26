@@ -1,0 +1,14 @@
+{% extends 'admin/admin.html.twig' %}
+
+{% block title 'Contributeur : ' ~ (contributor.name|default('Inconnu')) %}
+
+{% block body %}
+	{{ include('admin/_form_card.html.twig', {
+		item: contributor,
+		form: form,
+		page_title: contributor ? 'Modifier le contributeur : "' ~ contributor.name ~ '"' : '',
+		not_found_title: 'Contributeur non trouvé',
+		not_found_message: 'Le contributeur que vous essayez de modifier n\'existe pas.',
+		fallback_route: 'admin.contributors.index'
+	}) }}
+{% endblock %}
