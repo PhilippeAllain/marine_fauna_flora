@@ -117,10 +117,10 @@
 							</a>
 							<ul class="dropdown-menu">
 								<li>
-									<a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'admin.contributors.' ? 'active' : '' }}" href="{{ path('admin.contributors.index') }}">Contributeurs</a>
+									<a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'admin.bibliography.' ? 'active' : '' }}" href="{{ path('admin.bibliography.index') }}">Bibliographie</a>
 								</li>
 								<li>
-									<a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'admin.bibliography.' ? 'active' : '' }}" href="{{ path('admin.bibliography.index') }}">Bibliographie</a>
+									<a class="dropdown-item {{ app.request.attributes.get('_route') starts with 'admin.contributors.' ? 'active' : '' }}" href="{{ path('admin.contributors.index') }}">Contributeurs</a>
 								</li>
 							</ul>
 						</li>

@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title 'Bibliographie' %}
+
+{% block body %}
+	{{ include('components/_category_index.html.twig', {
+		page_title: 'Bibliographie',
+		items: bibliographies,
+		show_content: true,
+		paginate: false,
+		empty_message: 'Aucune référence trouvée dans la bibliographie.'
+	}) }}
+{% endblock %}
