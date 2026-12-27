@@ -2,54 +2,45 @@
 
 namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\FishRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\FishRepository;
-use App\Model\SearchData;
-use App\Form\SearchType;
-
 
 #[Route('/fish', name: 'fish.', methods: ['GET', 'POST'])]
-
-final class FishController extends AbstractController
+final class FishController extends AbstractCategoryController
 {
+    public function __construct(
+        private readonly FishRepository $fishRepository,
+    ) {
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, FishRepository $fishRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $fishes = $fishRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('fish/index.html.twig', [
-                'form' => $form,
-                'fishes' => $fishes
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $fishes = $fishRepository->paginateFishes($page);
-        return $this->render('fish/index.html.twig', [
-            'form' => $form,
-            'fishes' => $fishes,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, FishRepository $fishRepository): Response
+    public function show(int $id): Response
     {
-        $fish = $fishRepository->find($id);
-
-        if (!$fish) {
-            throw $this->createNotFoundException('Fish not found');
-        }
-
-        return $this->render('fish/show.html.twig', [
-            'fish' => $fish
-        ]);
+        return $this->handleShow($id);
     }
 
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->fishRepository;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'fish';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'fishes';
+    }
 }

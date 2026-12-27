@@ -2,104 +2,89 @@
 
 namespace App\Controller\Admin;
 
-use App\Repository\SeaRepository;
 use App\Entity\Sea;
 use App\Form\SeaType;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\SeaRepository;
+use App\Repository\SearchableRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Requirement\Requirement;
-use App\Model\SearchData;
-use App\Form\SearchType;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/sea', name: 'admin.sea.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
-final class SeaController extends AbstractController
+final class SeaController extends AbstractAdminCategoryController
 {
+    public function __construct(
+        EntityManagerInterface $em,
+        private readonly SeaRepository $seaRepository,
+    ) {
+        parent::__construct($em);
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, SeaRepository $seaRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $seas = $seaRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('admin/sea/index.html.twig', [
-                'form' => $form,
-                'seas' => $seas                 
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $seas = $seaRepository->paginateSeas($page);
-        return $this->render('admin/sea/index.html.twig', [
-            'form' => $form,
-            'seas' => $seas,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request): Response
     {
-        // Logic to handle form submission and create a new sea entry
-
-        $sea = new Sea();
-        $form = $this->createForm(SeaType::class, $sea);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($sea);
-            $em->flush();
-            $this->addFlash('success', 'Terme Océan/mer créé avec succès !');
-            return $this->redirectToRoute('admin.sea.index');
-        }
-        return $this->render('admin/sea/create.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->handleCreate($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, SeaRepository $seaRepository): Response
+    public function show(int $id): Response
     {
-        $sea = $seaRepository->find($id);
-
-        if (!$sea) {
-            throw $this->createNotFoundException('Sea not found');
-        }
-
-        return $this->render('admin/sea/show.html.twig', [
-            'sea' => $sea
-        ]);
+        return $this->handleShow($id);
     }
 
     #[Route('/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => Requirement::DIGITS])]
-    public function edit(Sea $sea, Request $request, EntityManagerInterface $em): Response
+    public function edit(Sea $sea, Request $request): Response
     {
-        $form = $this->createForm(SeaType::class, $sea);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            
-            $em->flush();
-
-            $this->addFlash('success', 'Le terme Océan/mer a été modifié avec succès !');
-            return $this->redirectToRoute('admin.sea.index');
-        }
-
-        return $this->render('admin/sea/edit.html.twig', [
-            'sea' => $sea,
-            'form' => $form
-        ]);
+        return $this->handleEdit($sea, $request);
     }
 
-        #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
-    public function remove(Sea $sea, EntityManagerInterface $em): Response
+    #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
+    public function remove(Sea $sea): Response
     {
-        $em->remove($sea);
-        $em->flush();
-        $this->addFlash('success', 'Le terme Océan/mer a bien été supprimé');
-        return $this->redirectToRoute('admin.sea.index');
+        return $this->handleRemove($sea);
+    }
+
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->seaRepository;
+    }
+
+    protected function createNewEntity(): object
+    {
+        return new Sea();
+    }
+
+    protected function getFormTypeClass(): string
+    {
+        return SeaType::class;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'sea';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'seas';
+    }
+
+    protected function getFlashMessages(): array
+    {
+        return [
+            'created' => 'Terme Océan/mer créé avec succès !',
+            'updated' => 'Le terme Océan/mer a été modifié avec succès !',
+            'deleted' => 'Le terme Océan/mer a bien été supprimé',
+        ];
     }
 }

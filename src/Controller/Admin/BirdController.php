@@ -2,101 +2,89 @@
 
 namespace App\Controller\Admin;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\BirdRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Bird;
 use App\Form\BirdType;
-use App\Model\SearchData;
-use App\Form\SearchType;
+use App\Repository\BirdRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('admin/bird', name: 'admin.bird.', methods: ['GET', 'POST'])]
+#[Route('/admin/bird', name: 'admin.bird.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
-final class BirdController extends AbstractController
+final class BirdController extends AbstractAdminCategoryController
 {
+    public function __construct(
+        EntityManagerInterface $em,
+        private readonly BirdRepository $birdRepository,
+    ) {
+        parent::__construct($em);
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, BirdRepository $birdRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $birds = $birdRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('/admin/bird/index.html.twig', [
-                'form' => $form,
-                'birds' => $birds
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $birds = $birdRepository->paginateBirds($page);
-        return $this->render('/admin/bird/index.html.twig', [
-            'form' => $form,
-            'birds' => $birds,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request): Response
     {
-        $bird = new Bird();
-        $form = $this->createForm(BirdType::class, $bird);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($bird);
-            $em->flush();
-            $this->addFlash('success', 'Oiseau créé avec succès !');
-            return $this->redirectToRoute('admin.bird.index');
-        }
-        return $this->render('admin/bird/create.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->handleCreate($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, BirdRepository $birdRepository): Response
+    public function show(int $id): Response
     {
-        $bird = $birdRepository->find($id);
-
-        if (!$bird) {
-            throw $this->createNotFoundException('Bird not found');
-        }
-
-        return $this->render('admin/bird/show.html.twig', [
-            'bird' => $bird
-        ]);
+        return $this->handleShow($id);
     }
 
     #[Route('/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => Requirement::DIGITS])]
-    public function edit(Bird $bird, Request $request, EntityManagerInterface $em): Response
+    public function edit(Bird $bird, Request $request): Response
     {
-        $form = $this->createForm(BirdType::class, $bird);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $em->flush();
-            $this->addFlash('success', 'L\'oiseau a été modifié avec succès !');
-            return $this->redirectToRoute('admin.bird.index');
-        }
-
-        return $this->render('admin/bird/edit.html.twig', [
-            'bird' => $bird,
-            'form' => $form
-        ]);
+        return $this->handleEdit($bird, $request);
     }
 
     #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
-    public function remove(Bird $bird, EntityManagerInterface $em): Response
+    public function remove(Bird $bird): Response
     {
-        $em->remove($bird);
-        $em->flush();
-        $this->addFlash('success', 'L\'oiseau a bien été supprimé');
-        return $this->redirectToRoute('admin.bird.index');
+        return $this->handleRemove($bird);
+    }
+
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->birdRepository;
+    }
+
+    protected function createNewEntity(): object
+    {
+        return new Bird();
+    }
+
+    protected function getFormTypeClass(): string
+    {
+        return BirdType::class;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'bird';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'birds';
+    }
+
+    protected function getFlashMessages(): array
+    {
+        return [
+            'created' => 'Oiseau créé avec succès !',
+            'updated' => 'L\'oiseau a été modifié avec succès !',
+            'deleted' => 'L\'oiseau a bien été supprimé',
+        ];
     }
 }

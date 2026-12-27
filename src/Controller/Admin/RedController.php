@@ -2,101 +2,89 @@
 
 namespace App\Controller\Admin;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\RedRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Red;
 use App\Form\RedType;
-use App\Model\SearchData;
-use App\Form\SearchType;
+use App\Repository\RedRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('admin/red', name: 'admin.red.', methods: ['GET', 'POST'])]
+#[Route('/admin/red', name: 'admin.red.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
-final class RedController extends AbstractController
+final class RedController extends AbstractAdminCategoryController
 {
+    public function __construct(
+        EntityManagerInterface $em,
+        private readonly RedRepository $redRepository,
+    ) {
+        parent::__construct($em);
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, RedRepository $redRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $reds = $redRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('/admin/red/index.html.twig', [
-                'form' => $form,
-                'reds' => $reds
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $reds = $redRepository->paginateReds($page);
-        return $this->render('/admin/red/index.html.twig', [
-            'form' => $form,
-            'reds' => $reds,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request): Response
     {
-        $red = new Red();
-        $form = $this->createForm(RedType::class, $red);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($red);
-            $em->flush();
-            $this->addFlash('success', 'L\'algue rouge créée avec succès !');
-            return $this->redirectToRoute('admin.red.index');
-        }
-        return $this->render('admin/red/create.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->handleCreate($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, RedRepository $redRepository): Response
+    public function show(int $id): Response
     {
-        $red = $redRepository->find($id);
-
-        if (!$red) {
-            throw $this->createNotFoundException('l\'Algue rouge non trouvée');
-        }
-
-        return $this->render('admin/red/show.html.twig', [
-            'red' => $red
-        ]);
+        return $this->handleShow($id);
     }
 
     #[Route('/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => Requirement::DIGITS])]
-    public function edit(Red $red, Request $request, EntityManagerInterface $em): Response
+    public function edit(Red $red, Request $request): Response
     {
-        $form = $this->createForm(RedType::class, $red);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $em->flush();
-            $this->addFlash('success', 'L\'algue rouge a été modifiée avec succès !');
-            return $this->redirectToRoute('admin.red.index');
-        }
-
-        return $this->render('admin/red/edit.html.twig', [
-            'red' => $red,
-            'form' => $form
-        ]);
+        return $this->handleEdit($red, $request);
     }
 
     #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
-    public function remove(Red $red, EntityManagerInterface $em): Response
+    public function remove(Red $red): Response
     {
-        $em->remove($red);
-        $em->flush();
-        $this->addFlash('success', 'L\'algue rouge a bien été supprimée');
-        return $this->redirectToRoute('admin.red.index');
+        return $this->handleRemove($red);
+    }
+
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->redRepository;
+    }
+
+    protected function createNewEntity(): object
+    {
+        return new Red();
+    }
+
+    protected function getFormTypeClass(): string
+    {
+        return RedType::class;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'red';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'reds';
+    }
+
+    protected function getFlashMessages(): array
+    {
+        return [
+            'created' => 'L\'algue rouge créée avec succès !',
+            'updated' => 'L\'algue rouge a été modifiée avec succès !',
+            'deleted' => 'L\'algue rouge a bien été supprimée',
+        ];
     }
 }

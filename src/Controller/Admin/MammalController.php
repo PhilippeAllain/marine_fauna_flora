@@ -2,101 +2,89 @@
 
 namespace App\Controller\Admin;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\MammalRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Mammal;
 use App\Form\MammalType;
-use App\Model\SearchData;
-use App\Form\SearchType;
+use App\Repository\MammalRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('admin/mammal', name: 'admin.mammal.', methods: ['GET', 'POST'])]
+#[Route('/admin/mammal', name: 'admin.mammal.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
-final class MammalController extends AbstractController
+final class MammalController extends AbstractAdminCategoryController
 {
+    public function __construct(
+        EntityManagerInterface $em,
+        private readonly MammalRepository $mammalRepository,
+    ) {
+        parent::__construct($em);
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, MammalRepository $mammalRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $mammals = $mammalRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('/admin/mammal/index.html.twig', [
-                'form' => $form,
-                'mammals' => $mammals
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $mammals = $mammalRepository->paginateMammals($page);
-        return $this->render('/admin/mammal/index.html.twig', [
-            'form' => $form,
-            'mammals' => $mammals,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request): Response
     {
-        $mammal = new Mammal();
-        $form = $this->createForm(MammalType::class, $mammal);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($mammal);
-            $em->flush();
-            $this->addFlash('success', 'Mammifère créé avec succès !');
-            return $this->redirectToRoute('admin.mammal.index');
-        }
-        return $this->render('admin/mammal/create.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->handleCreate($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, MammalRepository $mammalRepository): Response
+    public function show(int $id): Response
     {
-        $mammal = $mammalRepository->find($id);
-
-        if (!$mammal) {
-            throw $this->createNotFoundException('Mammal not found');
-        }
-
-        return $this->render('admin/mammal/show.html.twig', [
-            'mammal' => $mammal
-        ]);
+        return $this->handleShow($id);
     }
 
     #[Route('/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => Requirement::DIGITS])]
-    public function edit(Mammal $mammal, Request $request, EntityManagerInterface $em): Response
+    public function edit(Mammal $mammal, Request $request): Response
     {
-        $form = $this->createForm(MammalType::class, $mammal);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $em->flush();
-            $this->addFlash('success', 'Le mammifère a été modifié avec succès !');
-            return $this->redirectToRoute('admin.mammal.index');
-        }
-
-        return $this->render('admin/mammal/edit.html.twig', [
-            'mammal' => $mammal,
-            'form' => $form
-        ]);
+        return $this->handleEdit($mammal, $request);
     }
 
     #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
-    public function remove(Mammal $mammal, EntityManagerInterface $em): Response
+    public function remove(Mammal $mammal): Response
     {
-        $em->remove($mammal);
-        $em->flush();
-        $this->addFlash('success', 'Le mammifère a bien été supprimé');
-        return $this->redirectToRoute('admin.mammal.index');
+        return $this->handleRemove($mammal);
+    }
+
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->mammalRepository;
+    }
+
+    protected function createNewEntity(): object
+    {
+        return new Mammal();
+    }
+
+    protected function getFormTypeClass(): string
+    {
+        return MammalType::class;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'mammal';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'mammals';
+    }
+
+    protected function getFlashMessages(): array
+    {
+        return [
+            'created' => 'Mammifère créé avec succès !',
+            'updated' => 'Le mammifère a été modifié avec succès !',
+            'deleted' => 'Le mammifère a bien été supprimé',
+        ];
     }
 }

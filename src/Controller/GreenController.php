@@ -2,54 +2,45 @@
 
 namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\GreenRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\GreenRepository;
-use App\Model\SearchData;
-use App\Form\SearchType;
-
 
 #[Route('/green', name: 'green.', methods: ['GET', 'POST'])]
-
-final class GreenController extends AbstractController
+final class GreenController extends AbstractCategoryController
 {
+    public function __construct(
+        private readonly GreenRepository $greenRepository,
+    ) {
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, GreenRepository $greenRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $greens = $greenRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('green/index.html.twig', [
-                'form' => $form,
-                'greens' => $greens
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $greens = $greenRepository->paginateGreens($page);
-        return $this->render('green/index.html.twig', [
-            'form' => $form,
-            'greens' => $greens,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, GreenRepository $greenRepository): Response
+    public function show(int $id): Response
     {
-        $green = $greenRepository->find($id);
-
-        if (!$green) {
-            throw $this->createNotFoundException('Green not found');
-        }
-
-        return $this->render('green/show.html.twig', [
-            'green' => $green
-        ]);
+        return $this->handleShow($id);
     }
 
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->greenRepository;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'green';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'greens';
+    }
 }

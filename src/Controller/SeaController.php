@@ -3,51 +3,44 @@
 namespace App\Controller;
 
 use App\Repository\SeaRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\SearchableRepositoryInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Requirement\Requirement;
-use App\Model\SearchData;
-use App\Form\SearchType;
-
 
 #[Route('/sea', name: 'sea.', methods: ['GET', 'POST'])]
-final class SeaController extends AbstractController
+final class SeaController extends AbstractCategoryController
 {
+    public function __construct(
+        private readonly SeaRepository $seaRepository,
+    ) {
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, SeaRepository $seaRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $seas = $seaRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('sea/index.html.twig', [
-                'form' => $form,
-                'seas' => $seas
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $seas = $seaRepository->paginateSeas($page);
-        return $this->render('sea/index.html.twig', [
-            'form' => $form,
-            'seas' => $seas,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, SeaRepository $seaRepository): Response
+    public function show(int $id): Response
     {
-        $sea = $seaRepository->find($id);
+        return $this->handleShow($id);
+    }
 
-        if (!$sea) {
-            throw $this->createNotFoundException('Sea not found');
-        }
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->seaRepository;
+    }
 
-        return $this->render('sea/show.html.twig', [
-            'sea' => $sea
-        ]);
+    protected function getPrefix(): string
+    {
+        return 'sea';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'seas';
     }
 }

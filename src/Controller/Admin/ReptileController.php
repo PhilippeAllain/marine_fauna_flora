@@ -2,103 +2,89 @@
 
 namespace App\Controller\Admin;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\ReptileRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Reptile;
 use App\Form\ReptileType;
-use App\Model\SearchData;
-use App\Form\SearchType;
+use App\Repository\ReptileRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('admin/reptile', name: 'admin.reptile.', methods: ['GET', 'POST'])]
+#[Route('/admin/reptile', name: 'admin.reptile.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
-final class ReptileController extends AbstractController
+final class ReptileController extends AbstractAdminCategoryController
 {
+    public function __construct(
+        EntityManagerInterface $em,
+        private readonly ReptileRepository $reptileRepository,
+    ) {
+        parent::__construct($em);
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, ReptileRepository $reptileRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $reptiles = $reptileRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('admin/reptile/index.html.twig', [
-                'form' => $form,
-                'reptiles' => $reptiles
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $reptiles = $reptileRepository->paginateReptiles($page);
-        return $this->render('admin/reptile/index.html.twig', [
-            'form' => $form,
-            'reptiles' => $reptiles,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request): Response
     {
-
-        $reptile = new Reptile();
-        $form = $this->createForm(ReptileType::class, $reptile);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($reptile);
-            $em->flush();
-            $this->addFlash('success', 'Reptile créé avec succès !');
-            return $this->redirectToRoute('admin.reptile.index');
-        }
-        return $this->render('admin/reptile/create.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->handleCreate($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, ReptileRepository $reptileRepository): Response
+    public function show(int $id): Response
     {
-        $reptile = $reptileRepository->find($id);
-
-        if (!$reptile) {
-            throw $this->createNotFoundException('Reptile not found');
-        }
-
-        return $this->render('admin/reptile/show.html.twig', [
-            'reptile' => $reptile
-        ]);
+        return $this->handleShow($id);
     }
 
     #[Route('/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => Requirement::DIGITS])]
-    public function edit(Reptile $reptile, Request $request, EntityManagerInterface $em): Response
+    public function edit(Reptile $reptile, Request $request): Response
     {
-        $form = $this->createForm(ReptileType::class, $reptile);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $em->flush();
-
-            $this->addFlash('success', 'Le reptile a été modifié avec succès !');
-            return $this->redirectToRoute('admin.reptile.index');
-        }
-
-        return $this->render('admin/reptile/edit.html.twig', [
-            'reptile' => $reptile,
-            'form' => $form
-        ]);
+        return $this->handleEdit($reptile, $request);
     }
 
     #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
-    public function remove(Reptile $reptile, EntityManagerInterface $em): Response
+    public function remove(Reptile $reptile): Response
     {
-        $em->remove($reptile);
-        $em->flush();
-        $this->addFlash('success', 'Le reptile a bien été supprimé');
-        return $this->redirectToRoute('admin.reptile.index');
+        return $this->handleRemove($reptile);
+    }
+
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->reptileRepository;
+    }
+
+    protected function createNewEntity(): object
+    {
+        return new Reptile();
+    }
+
+    protected function getFormTypeClass(): string
+    {
+        return ReptileType::class;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'reptile';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'reptiles';
+    }
+
+    protected function getFlashMessages(): array
+    {
+        return [
+            'created' => 'Reptile créé avec succès !',
+            'updated' => 'Le reptile a été modifié avec succès !',
+            'deleted' => 'Le reptile a bien été supprimé',
+        ];
     }
 }

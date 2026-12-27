@@ -2,101 +2,89 @@
 
 namespace App\Controller\Admin;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\PlantRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Plant;
 use App\Form\PlantType;
-use App\Model\SearchData;
-use App\Form\SearchType;
+use App\Repository\PlantRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('admin/plant', name: 'admin.plant.', methods: ['GET', 'POST'])]
+#[Route('/admin/plant', name: 'admin.plant.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
-final class PlantController extends AbstractController
+final class PlantController extends AbstractAdminCategoryController
 {
+    public function __construct(
+        EntityManagerInterface $em,
+        private readonly PlantRepository $plantRepository,
+    ) {
+        parent::__construct($em);
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, PlantRepository $plantRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $plants = $plantRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('/admin/plant/index.html.twig', [
-                'form' => $form,
-                'plants' => $plants
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $plants = $plantRepository->paginatePlants($page);
-        return $this->render('/admin/plant/index.html.twig', [
-            'form' => $form,
-            'plants' => $plants,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request): Response
     {
-        $plant = new Plant();
-        $form = $this->createForm(PlantType::class, $plant);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($plant);
-            $em->flush();
-            $this->addFlash('success', 'Plante créée avec succès !');
-            return $this->redirectToRoute('admin.plant.index');
-        }
-        return $this->render('admin/plant/create.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->handleCreate($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, PlantRepository $plantRepository): Response
+    public function show(int $id): Response
     {
-        $plant = $plantRepository->find($id);
-
-        if (!$plant) {
-            throw $this->createNotFoundException('Plant not found');
-        }
-
-        return $this->render('admin/plant/show.html.twig', [
-            'plant' => $plant
-        ]);
+        return $this->handleShow($id);
     }
 
     #[Route('/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => Requirement::DIGITS])]
-    public function edit(Plant $plant, Request $request, EntityManagerInterface $em): Response
+    public function edit(Plant $plant, Request $request): Response
     {
-        $form = $this->createForm(PlantType::class, $plant);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $em->flush();
-            $this->addFlash('success', 'La plante a été modifiée avec succès !');
-            return $this->redirectToRoute('admin.plant.index');
-        }
-
-        return $this->render('admin/plant/edit.html.twig', [
-            'plant' => $plant,
-            'form' => $form
-        ]);
+        return $this->handleEdit($plant, $request);
     }
 
     #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
-    public function remove(Plant $plant, EntityManagerInterface $em): Response
+    public function remove(Plant $plant): Response
     {
-        $em->remove($plant);
-        $em->flush();
-        $this->addFlash('success', 'La plante a bien été supprimée');
-        return $this->redirectToRoute('admin.plant.index');
+        return $this->handleRemove($plant);
+    }
+
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->plantRepository;
+    }
+
+    protected function createNewEntity(): object
+    {
+        return new Plant();
+    }
+
+    protected function getFormTypeClass(): string
+    {
+        return PlantType::class;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'plant';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'plants';
+    }
+
+    protected function getFlashMessages(): array
+    {
+        return [
+            'created' => 'Plante créée avec succès !',
+            'updated' => 'La plante a été modifiée avec succès !',
+            'deleted' => 'La plante a bien été supprimée',
+        ];
     }
 }

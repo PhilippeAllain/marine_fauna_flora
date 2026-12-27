@@ -5,9 +5,11 @@
 {% block body %}
 	{{ include('components/_category_index.html.twig', {
 		page_title: 'Bibliographie',
+		display_mode: 'table',
 		items: bibliographies,
-		show_content: true,
-		paginate: false,
-		empty_message: 'Aucune référence trouvée dans la bibliographie.'
-	}) }}
+		table_headers: ['Auteur(s)', 'Livre'],
+		table_properties: ['name', 'book'],
+		empty_message: 'Aucune référence trouvée dans la bibliographie.',
+		paginate: false
+	}, with_context = false) }}
 {% endblock %}

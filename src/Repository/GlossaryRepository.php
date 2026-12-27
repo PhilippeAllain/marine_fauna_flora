@@ -3,49 +3,21 @@
 namespace App\Repository;
 
 use App\Entity\Glossary;
-use App\Model\SearchData;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Knp\Component\Pager\Pagination\PaginationInterface;
 use Knp\Component\Pager\PaginatorInterface;
 
-
 /**
- * @extends ServiceEntityRepository<Glossary>
+ * @extends AbstractCategoryRepository<Glossary>
  */
-class GlossaryRepository extends ServiceEntityRepository
+final class GlossaryRepository extends AbstractCategoryRepository
 {
-    public function __construct(ManagerRegistry $registry, private PaginatorInterface $paginator)
+    public function __construct(ManagerRegistry $registry, PaginatorInterface $paginator)
     {
-        parent::__construct($registry, Glossary::class);
+        parent::__construct($registry, Glossary::class, $paginator);
     }
 
-    public function paginateGlossaries(int $page): PaginationInterface
+    protected function getSearchField(): string
     {
-
-        return $this->paginator->paginate(
-            $this->createQueryBuilder('g')->orderBy('g.word', 'ASC'),
-            $page,
-            2,
-            [
-                'distinct' =>  true,
-                'sortFieldAllowList' => ['g.word'],
-            ]
-        );
+        return 'word'; // ⚠️ Remplacez par le nom exact de la propriété dans App\Entity\Glossary
     }
-
-       public function findBySearch(SearchData $searchData, int $page, int $limit): PaginationInterface
-    {
-
-    return $this->paginator->paginate(
-        $this->createQueryBuilder('g')
-            ->where('g.word LIKE :q')
-            ->setParameter('q', "%{$searchData->q}%")
-            ->orderBy('g.word', 'ASC'),
-        $page,
-        $limit,
-
-    );
-    }
-
 }

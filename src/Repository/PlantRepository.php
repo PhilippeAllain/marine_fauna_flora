@@ -3,48 +3,16 @@
 namespace App\Repository;
 
 use App\Entity\Plant;
-use App\Model\SearchData;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Knp\Component\Pager\Pagination\PaginationInterface;
 use Knp\Component\Pager\PaginatorInterface;
 
-
 /**
- * @extends ServiceEntityRepository<Plant>
+ * @extends AbstractCategoryRepository<Plant>
  */
-class PlantRepository extends ServiceEntityRepository
+final class PlantRepository extends AbstractCategoryRepository
 {
-    public function __construct(ManagerRegistry $registry, private PaginatorInterface $paginator)
+    public function __construct(ManagerRegistry $registry, PaginatorInterface $paginator)
     {
-        parent::__construct($registry, Plant::class);
-    }
-
-    public function paginatePlants(int $page): PaginationInterface
-    {
-
-        return $this->paginator->paginate(
-            $this->createQueryBuilder('p')->orderBy('p.name', 'ASC'),
-            $page,
-            2,
-            [
-                'distinct' =>  true,
-                'sortFieldAllowList' => ['p.name', 'p.dci'],
-            ]
-        );
-    }
-
-    public function findBySearch(SearchData $searchData, int $page, int $limit): PaginationInterface
-    {
-
-        return $this->paginator->paginate(
-            $this->createQueryBuilder('p')
-                ->where('p.name LIKE :q')
-                ->setParameter('q', "%{$searchData->q}%")
-                ->orderBy('p.name', 'ASC'),
-            $page,
-            $limit,
-
-        );
+        parent::__construct($registry, Plant::class, $paginator);
     }
 }

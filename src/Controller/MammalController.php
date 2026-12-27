@@ -2,54 +2,45 @@
 
 namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\MammalRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\MammalRepository;
-use App\Model\SearchData;
-use App\Form\SearchType;
-
 
 #[Route('/mammal', name: 'mammal.', methods: ['GET', 'POST'])]
-
-final class MammalController extends AbstractController
+final class MammalController extends AbstractCategoryController
 {
+    public function __construct(
+        private readonly MammalRepository $mammalRepository,
+    ) {
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, MammalRepository $mammalRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $mammals = $mammalRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('mammal/index.html.twig', [
-                'form' => $form,
-                'mammals' => $mammals
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $mammals = $mammalRepository->paginateMammals($page);
-        return $this->render('mammal/index.html.twig', [
-            'form' => $form,
-            'mammals' => $mammals,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, MammalRepository $mammalRepository): Response
+    public function show(int $id): Response
     {
-        $mammal = $mammalRepository->find($id);
-
-        if (!$mammal) {
-            throw $this->createNotFoundException('Mammal not found');
-        }
-
-        return $this->render('mammal/show.html.twig', [
-            'mammal' => $mammal
-        ]);
+        return $this->handleShow($id);
     }
 
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->mammalRepository;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'mammal';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'mammals';
+    }
 }

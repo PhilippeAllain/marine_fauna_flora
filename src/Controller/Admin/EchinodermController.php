@@ -2,101 +2,89 @@
 
 namespace App\Controller\Admin;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Requirement\Requirement;
-use App\Repository\EchinodermRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Echinoderm;
 use App\Form\EchinodermType;
-use App\Model\SearchData;
-use App\Form\SearchType;
+use App\Repository\EchinodermRepository;
+use App\Repository\SearchableRepositoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('admin/echinoderm', name: 'admin.echinoderm.', methods: ['GET', 'POST'])]
+#[Route('/admin/echinoderm', name: 'admin.echinoderm.', methods: ['GET', 'POST'])]
 #[IsGranted('ROLE_ADMIN')]
-final class EchinodermController extends AbstractController
+final class EchinodermController extends AbstractAdminCategoryController
 {
+    public function __construct(
+        EntityManagerInterface $em,
+        private readonly EchinodermRepository $echinodermRepository,
+    ) {
+        parent::__construct($em);
+    }
+
     #[Route('/index', name: 'index')]
-    public function index(Request $request, EchinodermRepository $echinodermRepository): Response
+    public function index(Request $request): Response
     {
-        $searchData = new SearchData();
-        $form = $this->createForm(type: SearchType::class, data: $searchData);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $searchData->page = $request->query->getInt(key: 'page', default: 1);
-            $echinoderms = $echinodermRepository->findBySearch($searchData, $searchData->page, limit: 2);
-            return $this->render('/admin/echinoderm/index.html.twig', [
-                'form' => $form,
-                'echinoderms' => $echinoderms
-            ]);
-        }
-        $page = $request->query->getInt('page', 1);
-        $echinoderms = $echinodermRepository->paginateEchinoderms($page);
-        return $this->render('/admin/echinoderm/index.html.twig', [
-            'form' => $form,
-            'echinoderms' => $echinoderms,
-        ]);
+        return $this->handleIndex($request);
     }
 
     #[Route('/create', name: 'create', methods: ['GET', 'POST'])]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function create(Request $request): Response
     {
-        $echinoderm = new Echinoderm();
-        $form = $this->createForm(EchinodermType::class, $echinoderm);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($echinoderm);
-            $em->flush();
-            $this->addFlash('success', 'L\'echinoderme créé avec succès !');
-            return $this->redirectToRoute('admin.echinoderm.index');
-        }
-        return $this->render('admin/echinoderm/create.html.twig', [
-            'form' => $form,
-        ]);
+        return $this->handleCreate($request);
     }
 
     #[Route('/show/{id}', name: 'show', requirements: ['id' => Requirement::DIGITS])]
-    public function show(int $id, EchinodermRepository $echinodermRepository): Response
+    public function show(int $id): Response
     {
-        $echinoderm = $echinodermRepository->find($id);
-
-        if (!$echinoderm) {
-            throw $this->createNotFoundException('Echinoderm not found');
-        }
-
-        return $this->render('admin/echinoderm/show.html.twig', [
-            'echinoderm' => $echinoderm
-        ]);
+        return $this->handleShow($id);
     }
 
     #[Route('/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => Requirement::DIGITS])]
-    public function edit(Echinoderm $echinoderm, Request $request, EntityManagerInterface $em): Response
+    public function edit(Echinoderm $echinoderm, Request $request): Response
     {
-        $form = $this->createForm(EchinodermType::class, $echinoderm);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            $em->flush();
-            $this->addFlash('success', 'Le echinoderme a été modifié avec succès !');
-            return $this->redirectToRoute('admin.echinoderm.index');
-        }
-
-        return $this->render('admin/echinoderm/edit.html.twig', [
-            'echinoderm' => $echinoderm,
-            'form' => $form
-        ]);
+        return $this->handleEdit($echinoderm, $request);
     }
 
     #[Route('/{id}/delete', name: 'delete', methods: ['DELETE'], requirements: ['id' => Requirement::DIGITS])]
-    public function remove(Echinoderm $echinoderm, EntityManagerInterface $em): Response
+    public function remove(Echinoderm $echinoderm): Response
     {
-        $em->remove($echinoderm);
-        $em->flush();
-        $this->addFlash('success', 'Le echinoderme a bien été supprimé');
-        return $this->redirectToRoute('admin.echinoderm.index');
+        return $this->handleRemove($echinoderm);
+    }
+
+    protected function getRepository(): SearchableRepositoryInterface
+    {
+        return $this->echinodermRepository;
+    }
+
+    protected function createNewEntity(): object
+    {
+        return new Echinoderm();
+    }
+
+    protected function getFormTypeClass(): string
+    {
+        return EchinodermType::class;
+    }
+
+    protected function getPrefix(): string
+    {
+        return 'echinoderm';
+    }
+
+    protected function getPluralVariableName(): string
+    {
+        return 'echinoderms';
+    }
+
+    protected function getFlashMessages(): array
+    {
+        return [
+            'created' => 'L\'échinoderme a été créé avec succès !',
+            'updated' => 'L\'échinoderme a été modifié avec succès !',
+            'deleted' => 'L\'échinoderme a bien été supprimé',
+        ];
     }
 }
